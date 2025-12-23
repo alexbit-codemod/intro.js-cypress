@@ -1,20 +1,30 @@
-import { defineConfig } from "cypress";
-import { configureVisualRegression } from "cypress-visual-regression";
+import { defineConfig, devices } from '@playwright/test';
 
-module.exports = defineConfig({
-  viewportWidth: 1000,
-  trashAssetsBeforeRuns: true,
-  env: {
-    visualRegressionFailSilently: false,
+/**
+ * Playwright configuration - migrated from Cypress
+ * @see https://playwright.dev/docs/test-configuration
+ */
+export default defineConfig({
+  testDir: './tests',
+  timeout: 30000,
+  reporter: 'html',
+  use: {
+    video: 'on-first-retry',
+    trace: 'on-first-retry',
   },
-  e2e: {
-    screenshotsFolder: "./cypress/snapshots/actual",
-    supportFile: "./cypress/support/index.ts",
-    specPattern: "**/*.*cy.*",
-    setupNodeEvents(on, config) {
-      configureVisualRegression(on);
-
-      return config;
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
     },
-  },
+    // Uncomment to add more browsers:
+    // {
+    //   name: 'firefox',
+    //   use: { ...devices['Desktop Firefox'] },
+    // },
+    // {
+    //   name: 'webkit',
+    //   use: { ...devices['Desktop Safari'] },
+    // },
+  ],
 });

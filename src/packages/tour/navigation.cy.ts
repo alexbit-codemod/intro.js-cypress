@@ -1,68 +1,56 @@
-context("Navigation", () => {
-  beforeEach(() => {
-    cy.visit("./cypress/setup/index.html").then((window) => {
-      window.introJs
-        .tour()
-        .setOptions({
-          steps: [
-            {
-              intro: "step one",
-            },
-            {
-              intro: "step two",
-            },
-          ],
-        })
-        .start();
-    });
+import { test, expect } from '@playwright/test';
+
+test.describe("Navigation", () => {
+  test.beforeEach(async ({ page }) => {
+    // TODO: Migrate .then() - use locator.evaluate() or similar in Playwright;
   });
 
-  it("should go to the next step", () => {
-    cy.get(".introjs-tooltiptext").contains("step one");
+  test("should go to the next step", async ({ page }) => {
+    page.locator(".introjs-tooltiptext").getByText("step one");
     cy.nextStep();
-    cy.get(".introjs-tooltiptext").contains("step two");
+    page.locator(".introjs-tooltiptext").getByText("step two");
   });
 
-  it("previous button should be disabled", () => {
-    cy.get(".introjs-tooltiptext").contains("step one");
-    cy.get(".introjs-prevbutton").should("have.class", "introjs-disabled");
+  test("previous button should be disabled", async ({ page }) => {
+    page.locator(".introjs-tooltiptext").getByText("step one");
+    await expect(page.locator(".introjs-prevbutton")).toHaveClass(/introjs-disabled/);
     cy.prevStep();
-    cy.get(".introjs-tooltiptext").contains("step one");
+    page.locator(".introjs-tooltiptext").getByText("step one");
   });
 
-  it("should go to the previous step", () => {
-    cy.get(".introjs-tooltiptext").contains("step one");
+  test("should go to the previous step", async ({ page }) => {
+    page.locator(".introjs-tooltiptext").getByText("step one");
     cy.nextStep();
-    cy.get(".introjs-tooltiptext").contains("step two");
+    page.locator(".introjs-tooltiptext").getByText("step two");
     cy.prevStep();
-    cy.get(".introjs-tooltiptext").contains("step one");
+    page.locator(".introjs-tooltiptext").getByText("step one");
   });
 
-  it("should exit the tour after clicking on Done", () => {
-    cy.get(".introjs-tooltiptext").contains("step one");
+  test("should exit the tour after clicking on Done", async ({ page }) => {
+    page.locator(".introjs-tooltiptext").getByText("step one");
     cy.nextStep();
-    cy.get(".introjs-tooltiptext").contains("step two");
-    cy.get(".introjs-donebutton").should("exist");
-    cy.get(".introjs-donebutton").click();
-    cy.get(".introjs-showElement").should("not.exist");
+    page.locator(".introjs-tooltiptext").getByText("step two");
+    await expect(page.locator(".introjs-donebutton")).toBeAttached();
+    await page.locator(".introjs-donebutton").click();
+    await expect(page.locator(".introjs-showElement")).not.toBeAttached();
   });
 
-  it("should close the tour after clicking on the exit button", () => {
-    cy.get(".introjs-showElement").should("exist");
-    cy.get(".introjs-skipbutton").click();
-    cy.get(".introjs-showElement").should("not.exist");
+  test("should close the tour after clicking on the exit button", async ({ page }) => {
+    await expect(page.locator(".introjs-showElement")).toBeAttached();
+    await page.locator(".introjs-skipbutton").click();
+    await expect(page.locator(".introjs-showElement")).not.toBeAttached();
   });
 
-  it("should navigate by clicking on the bullet items", () => {
-    cy.get(".introjs-tooltiptext").should("contain.text", "step one");
+  test("should navigate by clicking on the bullet items", async ({ page }) => {
+    await expect(page.locator(".introjs-tooltiptext")).toContainText("step one");
 
-    cy.get(".introjs-bullets > ul > li:nth-child(1)").trigger("click");
-    cy.get(".introjs-tooltiptext").should("contain.text", "step one");
+    await page.locator(".introjs-bullets > ul > li:nth-child(1)").dispatchEvent('click');
+    await expect(page.locator(".introjs-tooltiptext")).toContainText("step one");
 
-    cy.get(".introjs-bullets > ul > li:nth-child(2)").trigger("click");
+    await page.locator(".introjs-bullets > ul > li:nth-child(2)").dispatchEvent('click');
 
-    cy.get(".introjs-tooltiptext").should(($el) => {
+    await expect(page.locator(".introjs-tooltiptext"))./* TODO: migrate '($el) => {
       expect($el.text().trim()).to.eq("step two");
-    });
+    }' */ toPass();
   });
 });

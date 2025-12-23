@@ -1,3 +1,5 @@
+import { test, expect } from '@playwright/test';
+
 /// <reference types="./index.d.ts" />
 
 import { addCompareSnapshotCommand } from "cypress-visual-regression/dist/command";
@@ -8,11 +10,11 @@ addCompareSnapshotCommand({
 });
 
 Cypress.Commands.add("nextStep", () => {
-  cy.get(".introjs-nextbutton").click();
+  await page.locator(".introjs-nextbutton").click();
 });
 
 Cypress.Commands.add("prevStep", () => {
-  cy.get(".introjs-prevbutton").click();
+  await page.locator(".introjs-prevbutton").click();
 });
 
 Cypress.on("window:before:load", (win) => {
